@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AMDP에서 EXECUTE IMMEDIATE로 WITH 구문 실행하기</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+  <style>
+    body {
+      font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background: #fff;
+      color: #333;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      line-height: 1.8;
+      font-size: 15px;
+    }
+    h1.post-title {
+      font-size: 26px;
+      font-weight: 700;
+      border-bottom: 2px solid #333;
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+    }
+    .post-meta {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 36px;
+    }
+    h2 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-top: 40px;
+      margin-bottom: 12px;
+      padding-left: 10px;
+      border-left: 4px solid #333;
+    }
+    h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 24px;
+      color: #444;
+    }
+    p { margin: 10px 0; }
+    .question {
+      background: #f8f8f8;
+      border-left: 3px solid #999;
+      padding: 10px 16px;
+      margin: 16px 0 4px;
+      font-weight: 600;
+      border-radius: 0 4px 4px 0;
+      color: #555;
+      font-size: 14px;
+    }
+    .question::before { content: "Q. "; color: #888; }
+    .answer {
+      padding: 4px 0 16px 4px;
+    }
+    pre {
+      background: #f4f4f4;
+      border-radius: 6px;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 13.5px;
+      margin: 12px 0;
+    }
+    code:not(pre code) {
+      background: #f0f0f0;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 13px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    th {
+      background: #f0f0f0;
+      border: 1px solid #ddd;
+      padding: 8px 12px;
+      text-align: left;
+      font-weight: 700;
+    }
+    td {
+      border: 1px solid #ddd;
+      padding: 8px 12px;
+      vertical-align: top;
+    }
+    tr:hover { background: #fafafa; }
+    .callout-tip {
+      background: #f0f7ff;
+      border-left: 4px solid #3b82f6;
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+      margin: 16px 0;
+    }
+    .callout-warn {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+      margin: 16px 0;
+    }
+    ul.checklist {
+      list-style: none;
+      padding-left: 0;
+    }
+    ul.checklist li {
+      padding: 4px 0 4px 24px;
+      position: relative;
+    }
+    ul.checklist li::before {
+      content: "☐";
+      position: absolute;
+      left: 0;
+      color: #666;
+    }
+    .tags {
+      margin-top: 48px;
+      padding-top: 16px;
+      border-top: 1px solid #eee;
+    }
+    .tag {
+      display: inline-block;
+      background: #f0f0f0;
+      color: #555;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      margin: 3px;
+    }
+  </style>
+</head>
+<body>
+  <h1 class="post-title">AMDP에서 EXECUTE IMMEDIATE로 WITH 구문 실행하기</h1>
+  <div class="post-meta">📅 2026-05-12 · 💬 동적 SQL과 CTE를 AMDP에서 다루는 방법</div>
+
+  <h2>1. WITH 구문을 EXECUTE IMMEDIATE로 실행 가능한가?</h2>
+  <div class="question">AMDP에서 쿼리문에 WITH 구문(CTE)이 있으면 EXECUTE IMMEDIATE로 실행할 수 있나?</div>
+  <div class="answer">
+    <p>결론부터 말하면 <strong>가능</strong>합니다. AMDP의 SQLScript 안에서 <code>EXECUTE IMMEDIATE</code>로 WITH 절(Common Table Expression)을 포함한 SELECT 문을 그대로 실행할 수 있습니다.</p>
+  </div>
+
+  <h2>2. 기본 동작 예제</h2>
+  <div class="answer">
+    <p>동적으로 WITH 구문을 조립해서 실행하는 가장 단순한 형태입니다.</p>
+<pre><code class="language-abap">METHOD get_data BY DATABASE PROCEDURE FOR HDB
+                LANGUAGE SQLSCRIPT OPTIONS READ-ONLY
+                USING ztab.
+
+  DECLARE lv_sql NVARCHAR(5000);
+
+  lv_sql := 'WITH cte AS (
+               SELECT mandt, bukrs, SUM(amount) AS amt
+                 FROM ztab
+                GROUP BY mandt, bukrs
+             )
+             SELECT * FROM cte WHERE amt > 1000';
+
+  EXECUTE IMMEDIATE :lv_sql;
+ENDMETHOD.</code></pre>
+  </div>
+
+  <h2>3. 주의사항 및 권장 패턴</h2>
+
+  <div class="callout-warn">⚠️ <strong>EXECUTE IMMEDIATE는 결과를 테이블 변수에 직접 담을 수 없다.</strong> AMDP의 export 파라미터(<code>et_result</code>)로 결과를 내보내야 한다면 동적 SQL은 적합하지 않습니다.</div>
+
+  <h3>방법 비교</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>구분</th>
+        <th>EXECUTE IMMEDIATE 동적 SQL</th>
+        <th>정적 SQLScript (권장)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>WITH 구문 지원</td>
+        <td>지원</td>
+        <td>지원</td>
+      </tr>
+      <tr>
+        <td>결과 → 테이블 변수</td>
+        <td>직접 불가 (임시 테이블 필요)</td>
+        <td><code>et_result = WITH cte AS (...) SELECT ...</code> 가능</td>
+      </tr>
+      <tr>
+        <td>컴파일 타임 검증</td>
+        <td>없음 (런타임 에러 위험)</td>
+        <td>있음</td>
+      </tr>
+      <tr>
+        <td>적합한 상황</td>
+        <td>컬럼/테이블명이 런타임에 결정될 때</td>
+        <td>일반적인 모든 경우</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>정적 방식 예제 (권장)</h3>
+<pre><code class="language-abap">et_result = WITH cte AS (
+              SELECT bukrs, SUM(amount) AS amt
+                FROM ztab
+               WHERE mandt = :sy-mandt
+               GROUP BY bukrs
+            )
+            SELECT * FROM cte WHERE amt > 1000;</code></pre>
+
+  <div class="callout-tip">💡 동적 SQL이 꼭 필요한 상황이 아니라면 정적 SQLScript로 작성하는 것이 훨씬 깔끔하고 안전합니다. CTE 자체는 그대로 사용할 수 있습니다.</div>
+
+  <h3>동적 + 결과 반환이 모두 필요한 경우</h3>
+  <p>둘 다 필요하다면 임시 테이블 패턴을 사용합니다.</p>
+  <ul class="checklist">
+    <li><code>CREATE LOCAL TEMPORARY TABLE</code>로 임시 테이블 생성</li>
+    <li><code>INSERT INTO ... EXECUTE IMMEDIATE :lv_sql</code> 또는 <code>EXECUTE IMMEDIATE</code> 안에 INSERT 포함</li>
+    <li>임시 테이블을 SELECT 하여 <code>et_result</code>에 할당</li>
+  </ul>
+
+  <h2>4. 정리</h2>
+  <div class="answer">
+    <ul class="checklist">
+      <li>WITH 구문은 <code>EXECUTE IMMEDIATE</code>로 실행 가능</li>
+      <li>단, export 파라미터로 결과를 받을 거면 정적 SQLScript가 적합</li>
+      <li>동적 + 결과 반환이 모두 필요하면 임시 테이블 경유</li>
+      <li>가능하면 정적 작성으로 컴파일 타임 검증 활용</li>
+    </ul>
+  </div>
+
+  <div class="tags">
+    <span class="tag">#SAP</span>
+    <span class="tag">#ABAP</span>
+    <span class="tag">#AMDP</span>
+    <span class="tag">#HANA</span>
+    <span class="tag">#SQLScript</span>
+    <span class="tag">#EXECUTE_IMMEDIATE</span>
+    <span class="tag">#CTE</span>
+  </div>
+</body>
+</html>
