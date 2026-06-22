@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수학의 신 ⚡</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap');
+  :root {
+    --sky:#6C63FF; --sky-light:#8B85FF;
+    --gold:#FFD700; --gold-dark:#FFA500;
+    --mint:#00D4AA; --coral:#FF6B6B;
+    --bg:#0F0E2A; --bg-card:#1A1940; --bg-card2:#22204E;
+    --text:#FFFFFF; --text-sub:#A8A8D0;
+    --correct:#00D4AA; --wrong:#FF6B6B;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Nanum Gothic',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+
+  /* 별 배경 */
+  .stars-bg { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0;
+    background:radial-gradient(ellipse at 20% 50%,#1a1060 0%,transparent 60%),
+               radial-gradient(ellipse at 80% 20%,#0d1a5e 0%,transparent 50%); }
+  .stars-bg::before { content:''; position:absolute; inset:0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 10% 15%,#fff 0%,transparent 100%),
+      radial-gradient(1px 1px at 25% 40%,#fff 0%,transparent 100%),
+      radial-gradient(2px 2px at 40% 10%,#FFD700 0%,transparent 100%),
+      radial-gradient(1px 1px at 55% 60%,#fff 0%,transparent 100%),
+      radial-gradient(1.5px 1.5px at 70% 30%,#fff 0%,transparent 100%),
+      radial-gradient(1px 1px at 85% 70%,#8B85FF 0%,transparent 100%),
+      radial-gradient(2px 2px at 15% 75%,#FFD700 0%,transparent 100%),
+      radial-gradient(1px 1px at 90% 90%,#fff 0%,transparent 100%),
+      radial-gradient(1.5px 1.5px at 35% 85%,#fff 0%,transparent 100%),
+      radial-gradient(1px 1px at 60% 20%,#fff 0%,transparent 100%),
+      radial-gradient(2px 2px at 5% 50%,#8B85FF 0%,transparent 100%),
+      radial-gradient(1px 1px at 75% 80%,#fff 0%,transparent 100%);
+    animation:twinkle 4s ease-in-out infinite alternate; }
+  @keyframes twinkle { from{opacity:0.6} to{opacity:1} }
+
+  .app { position:relative; z-index:1; max-width:800px; margin:0 auto; padding:16px 16px 60px; }
+
+  /* ── 헤더 ── */
+  .header { text-align:center; padding:20px 0 16px; }
+  .header-logo { font-family:'Jua',sans-serif; font-size:2.6rem;
+    background:linear-gradient(135deg,var(--gold) 0%,var(--gold-dark) 50%,#FF6B6B 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    filter:drop-shadow(0 0 20px rgba(255,215,0,0.4)); animation:pulse-glow 2s ease-in-out infinite alternate; }
+  @keyframes pulse-glow { from{filter:drop-shadow(0 0 10px rgba(255,215,0,0.3))} to{filter:drop-shadow(0 0 25px rgba(255,215,0,0.7))} }
+  .header-sub { font-size:0.82rem; color:var(--text-sub); margin-top:3px; letter-spacing:2px; }
+
+  /* ── HUD ── */
+  .hud {
+    background:var(--bg-card); border:1px solid rgba(108,99,255,0.3);
+    border-radius:16px; padding:12px 16px; margin-bottom:18px;
+  }
+  /* 윗줄: 레벨 + 정보 + 코인 */
+  .hud-top { display:flex; align-items:center; gap:12px; }
+
+  .hud-level {
+    display:flex; flex-direction:column; align-items:center;
+    background:linear-gradient(135deg,var(--sky),var(--sky-light));
+    border-radius:12px; padding:8px 12px; min-width:62px; flex-shrink:0;
+  }
+  .hud-level-label { font-size:0.58rem; color:rgba(255,255,255,0.75); letter-spacing:1px; }
+  .hud-level-num   { font-family:'Jua',sans-serif; font-size:1.65rem; line-height:1; }
+  .hud-level-stars { font-size:0.72rem; margin-top:2px; }
+
+  .hud-info { flex:1; min-width:0; }
+  .hud-name { font-weight:800; font-size:0.9rem; margin-bottom:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hud-xp-bar-wrap { background:rgba(255,255,255,0.1); border-radius:100px; height:8px; overflow:hidden; margin-bottom:3px; }
+  .hud-xp-bar { height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-dark)); border-radius:100px; transition:width 0.6s cubic-bezier(0.34,1.56,0.64,1); }
+  .hud-xp-label { font-size:0.65rem; color:var(--text-sub); }
+
+  .hud-coin { display:flex; flex-direction:column; align-items:center; gap:1px; flex-shrink:0; }
+  .hud-coin-icon { font-size:1.4rem; animation:spin-coin 3s linear infinite; }
+  @keyframes spin-coin { 0%,40%,100%{transform:rotateY(0deg)} 50%{transform:rotateY(180deg)} 90%{transform:rotateY(0deg)} }
+  .hud-coin-num   { font-family:'Jua',sans-serif; font-size:1.05rem; color:var(--gold); }
+  .hud-coin-label { font-size:0.6rem; color:var(--text-sub); }
+
+  /* 아랫줄: 레벨 타이틀 + 홈버튼 (퀴즈 중에만 표시) */
+  .hud-bottom {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:10px; padding-top:10px;
+    border-top:1px solid rgba(255,255,255,0.08);
+  }
+  .hud-rank-badge {
+    display:flex; align-items:center; gap:8px;
+  }
+  .hud-rank-icon { font-size:1.3rem; }
+  .hud-rank-name { font-family:'Jua',sans-serif; font-size:0.95rem; color:var(--gold); }
+  .hud-rank-desc { font-size:0.68rem; color:var(--text-sub); margin-top:1px; }
+
+  /* 홈 버튼 — hud-bottom 안, 우측 */
+  .home-btn {
+    display:none; align-items:center; gap:5px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.15);
+    border-radius:10px; padding:7px 14px;
+    color:var(--text-sub); font-family:'Jua',sans-serif; font-size:0.82rem;
+    cursor:pointer; transition:all 0.2s; flex-shrink:0;
+  }
+  .home-btn.show { display:flex; }
+  .home-btn:hover { background:rgba(255,107,107,0.15); border-color:var(--wrong); color:var(--wrong); }
+
+  /* 화면 전환 */
+  .screen { display:none; }
+  .screen.active { display:block; }
+
+  /* ── 시작 화면 ── */
+  .save-info { display:flex; align-items:center; justify-content:center; gap:8px;
+    font-size:0.72rem; color:var(--text-sub); margin-bottom:14px; flex-wrap:wrap; }
+  .save-dot { width:7px; height:7px; border-radius:50%; background:var(--mint); animation:blink 2s infinite; flex-shrink:0; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .save-reset-btn { background:none; border:1px solid rgba(255,107,107,0.3); border-radius:6px;
+    color:rgba(255,107,107,0.6); font-size:0.65rem; padding:3px 8px; cursor:pointer; transition:all 0.2s; }
+  .save-reset-btn:hover { border-color:var(--wrong); color:var(--wrong); }
+
+  .grade-select-title { font-family:'Jua',sans-serif; font-size:1.3rem; text-align:center; margin-bottom:14px; color:var(--text-sub); }
+  .grade-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:24px; }
+  .grade-btn { background:var(--bg-card); border:2px solid rgba(108,99,255,0.3); border-radius:14px;
+    padding:16px 8px; cursor:pointer; transition:all 0.2s; text-align:center; color:var(--text); font-family:'Jua',sans-serif; }
+  .grade-btn:hover { border-color:var(--sky); background:var(--bg-card2); transform:translateY(-2px); }
+  .grade-btn.selected { border-color:var(--gold); background:rgba(255,215,0,0.08); }
+  .grade-btn .grade-icon { font-size:1.8rem; margin-bottom:6px; }
+  .grade-btn .grade-num  { font-size:1rem; }
+  .grade-btn .grade-sub  { font-size:0.67rem; color:var(--text-sub); margin-top:3px; font-family:'Nanum Gothic',sans-serif; }
+  .start-btn { display:block; width:100%;
+    background:linear-gradient(135deg,var(--sky),var(--sky-light));
+    border:none; border-radius:14px; padding:16px;
+    font-family:'Jua',sans-serif; font-size:1.2rem; color:#fff;
+    cursor:pointer; transition:all 0.2s; box-shadow:0 8px 24px rgba(108,99,255,0.4); }
+  .start-btn:hover { transform:translateY(-2px); box-shadow:0 12px 32px rgba(108,99,255,0.5); }
+  .start-btn:disabled { opacity:0.4; cursor:not-allowed; transform:none; }
+
+  /* ── 문제 화면 ── */
+  .quiz-progress { display:flex; align-items:center; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+  .quiz-progress-dots { display:flex; gap:5px; flex-wrap:wrap; }
+  .q-dot { width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,0.1);
+    border:2px solid rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center;
+    font-size:0.66rem; font-weight:800; transition:all 0.3s; }
+  .q-dot.current { border-color:var(--sky); background:rgba(108,99,255,0.3); color:var(--sky); }
+  .q-dot.correct { border-color:var(--correct); background:rgba(0,212,170,0.2); color:var(--correct); }
+  .q-dot.wrong   { border-color:var(--wrong); background:rgba(255,107,107,0.2); color:var(--wrong); }
+  .quiz-progress-label { font-size:0.8rem; color:var(--text-sub); margin-left:auto; }
+  /* 현재 점수 표시 */
+  .quiz-score-tag {
+    font-family:'Jua',sans-serif; font-size:0.82rem;
+    background:var(--bg-card2); border:1px solid rgba(255,255,255,0.1);
+    border-radius:8px; padding:3px 10px; color:var(--gold);
+  }
+
+  .quiz-card { background:var(--bg-card); border:1px solid rgba(108,99,255,0.25); border-radius:18px;
+    padding:22px 20px; margin-bottom:13px; position:relative; overflow:hidden; }
+  .quiz-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg,var(--sky),var(--mint)); }
+  .quiz-type-badge { display:inline-flex; align-items:center; gap:5px;
+    background:rgba(108,99,255,0.2); border:1px solid rgba(108,99,255,0.4);
+    border-radius:100px; padding:3px 11px; font-size:0.68rem; color:var(--sky-light); margin-bottom:10px; }
+  .quiz-question { font-family:'Jua',sans-serif; font-size:1.38rem; line-height:1.5; margin-bottom:4px; }
+  .quiz-num-tag  { position:absolute; top:16px; right:16px; font-family:'Jua',sans-serif; font-size:0.82rem; color:var(--text-sub); }
+
+  /* 객관식 */
+  .choices { display:flex; flex-direction:column; gap:8px; }
+  .choice-btn { background:var(--bg-card2); border:2px solid rgba(255,255,255,0.1); border-radius:12px;
+    padding:13px 16px; cursor:pointer; text-align:left; color:var(--text);
+    font-family:'Nanum Gothic',sans-serif; font-size:0.95rem; font-weight:700;
+    transition:all 0.2s; display:flex; align-items:center; gap:12px; }
+  .choice-btn:hover:not(:disabled) { border-color:var(--sky); background:rgba(108,99,255,0.1); transform:translateX(4px); }
+  .choice-btn:disabled { cursor:default; }
+  .choice-btn.correct { border-color:var(--correct); background:rgba(0,212,170,0.12); }
+  .choice-btn.wrong   { border-color:var(--wrong);   background:rgba(255,107,107,0.12); }
+  .choice-label { width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,0.08);
+    display:flex; align-items:center; justify-content:center; font-size:0.8rem; flex-shrink:0; transition:all 0.2s; }
+  .choice-btn.correct .choice-label { background:var(--correct); color:#fff; }
+  .choice-btn.wrong   .choice-label { background:var(--wrong);   color:#fff; }
+
+  /* 주관식 */
+  .subjective-wrap { display:flex; gap:9px; align-items:center; margin-top:8px; }
+  .subjective-input { flex:1; background:var(--bg-card2); border:2px solid rgba(255,255,255,0.15);
+    border-radius:11px; padding:12px 14px; color:var(--text); font-family:'Jua',sans-serif;
+    font-size:1.2rem; text-align:center; outline:none; transition:border-color 0.2s; }
+  .subjective-input:focus   { border-color:var(--sky); }
+  .subjective-input.correct { border-color:var(--correct); }
+  .subjective-input.wrong   { border-color:var(--wrong); }
+  .subjective-submit { background:linear-gradient(135deg,var(--sky),var(--sky-light)); border:none;
+    border-radius:11px; padding:12px 16px; color:#fff; font-family:'Jua',sans-serif;
+    font-size:0.92rem; cursor:pointer; transition:all 0.2s; }
+  .subjective-submit:hover { transform:scale(1.05); }
+  .subjective-submit:disabled { opacity:0.4; cursor:default; transform:none; }
+
+  /* 해설 */
+  .explanation { background:var(--bg-card2); border-left:4px solid var(--mint); border-radius:0 11px 11px 0;
+    padding:13px 15px; margin-top:12px; display:none; animation:slide-up 0.3s ease; }
+  .explanation.show { display:block; }
+  @keyframes slide-up { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .explanation-title { font-size:0.72rem; color:var(--mint); letter-spacing:1px; margin-bottom:6px; font-weight:800; }
+  .explanation-text  { font-size:0.9rem; line-height:1.7; color:#D0D0F0; }
+
+  /* 결과 배지 */
+  .result-badge { display:none; align-items:center; gap:10px; padding:12px 15px;
+    border-radius:11px; margin-top:12px; font-weight:800; animation:bounce-in 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+  .result-badge.show    { display:flex; }
+  .result-badge.correct { background:rgba(0,212,170,0.15); border:1px solid var(--correct); color:var(--correct); }
+  .result-badge.wrong   { background:rgba(255,107,107,0.15); border:1px solid var(--wrong);   color:var(--wrong); }
+  @keyframes bounce-in { from{transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
+
+  .next-btn { display:none; width:100%;
+    background:linear-gradient(135deg,var(--sky) 0%,#9B5DFF 100%);
+    border:none; border-radius:12px; padding:14px;
+    font-family:'Jua',sans-serif; font-size:1rem; color:#fff; cursor:pointer;
+    transition:all 0.2s; box-shadow:0 6px 20px rgba(108,99,255,0.3); margin-top:13px; }
+  .next-btn.show  { display:block; animation:slide-up 0.3s ease; }
+  .next-btn:hover { transform:translateY(-2px); }
+
+  /* ── 결과 화면 ── */
+  .result-screen-card { background:var(--bg-card); border-radius:22px;
+    border:1px solid rgba(108,99,255,0.3); padding:28px 22px; text-align:center; }
+  .result-trophy { font-size:4.2rem; margin-bottom:8px; animation:float 2s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  .result-title { font-family:'Jua',sans-serif; font-size:1.7rem; margin-bottom:6px; }
+  .result-score-wrap { display:flex; justify-content:center; gap:12px; margin:18px 0; flex-wrap:wrap; }
+  .result-stat { display:flex; flex-direction:column; align-items:center;
+    background:var(--bg-card2); border-radius:14px; padding:12px 16px; min-width:76px; }
+  .result-stat-num   { font-family:'Jua',sans-serif; font-size:1.75rem; }
+  .result-stat-label { font-size:0.68rem; color:var(--text-sub); margin-top:3px; }
+  .result-coin-earned { display:inline-flex; align-items:center; gap:7px;
+    background:rgba(255,215,0,0.1); border:1px solid rgba(255,215,0,0.3);
+    border-radius:100px; padding:7px 16px; font-family:'Jua',sans-serif; font-size:1rem;
+    color:var(--gold); margin-bottom:14px; }
+  .result-level-change { border-radius:14px; padding:13px; margin-bottom:14px; display:none; }
+  .result-level-change.show { display:block; animation:bounce-in 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+  .result-level-change.up   { background:linear-gradient(135deg,rgba(108,99,255,0.2),rgba(155,93,255,0.2)); border:1px solid rgba(108,99,255,0.5); }
+  .result-level-change.down { background:linear-gradient(135deg,rgba(255,107,107,0.15),rgba(200,60,60,0.1)); border:1px solid rgba(255,107,107,0.4); }
+  .result-level-change-text { font-family:'Jua',sans-serif; font-size:1.2rem; }
+  .result-actions { display:flex; gap:10px; }
+  .result-actions button { flex:1; border:none; border-radius:12px; padding:14px;
+    font-family:'Jua',sans-serif; font-size:0.95rem; cursor:pointer; transition:all 0.2s; }
+  .btn-retry { background:var(--bg-card2); color:var(--text-sub); border:2px solid rgba(255,255,255,0.1)!important; }
+  .btn-retry:hover { border-color:var(--sky)!important; color:var(--text); }
+  .btn-new { background:linear-gradient(135deg,var(--sky),#9B5DFF); color:#fff; box-shadow:0 6px 20px rgba(108,99,255,0.4); }
+  .btn-new:hover { transform:translateY(-2px); }
+
+  /* 파티클 */
+  .particle { position:fixed; pointer-events:none; z-index:999; font-size:1.4rem; animation:particle-fly 0.9s ease-out forwards; }
+  @keyframes particle-fly { 0%{opacity:1;transform:translate(0,0) scale(1)} 100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0.4)} }
+
+  /* 레벨업/다운 오버레이 */
+  .levelchange-overlay { position:fixed; inset:0; z-index:1000; display:flex; align-items:center; justify-content:center;
+    background:rgba(0,0,0,0.6); backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity 0.3s; }
+  .levelchange-overlay.show { opacity:1; pointer-events:auto; }
+  .levelchange-box { border-radius:26px; padding:36px 48px; text-align:center; animation:pop-in 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+  .levelchange-box.up   { background:linear-gradient(135deg,#1A1940,#22204E); border:2px solid var(--sky); }
+  .levelchange-box.down { background:linear-gradient(135deg,#2A1020,#3A1030); border:2px solid var(--wrong); }
+  @keyframes pop-in { from{transform:scale(0.5);opacity:0} to{transform:scale(1);opacity:1} }
+  .levelchange-icon  { font-size:3.8rem; margin-bottom:10px; }
+  .levelchange-title { font-family:'Jua',sans-serif; font-size:1.9rem; margin-bottom:5px; }
+  .levelchange-sub   { font-family:'Jua',sans-serif; font-size:1.1rem; }
+  .levelchange-hint  { margin-top:18px; font-size:0.75rem; color:var(--text-sub); }
+
+  /* 화면 플래시 */
+  .flash-overlay { position:fixed; inset:0; z-index:998; pointer-events:none; opacity:0; transition:opacity 0.15s; }
+  .flash-overlay.correct-flash { background:radial-gradient(ellipse at center,rgba(0,212,170,0.25) 0%,transparent 70%); }
+  .flash-overlay.wrong-flash   { background:radial-gradient(ellipse at center,rgba(255,107,107,0.25) 0%,transparent 70%); }
+
+  /* 점수 팝업 (+1 / -1) */
+  .score-popup { position:fixed; z-index:997; font-family:'Jua',sans-serif; font-size:1.8rem;
+    pointer-events:none; animation:score-rise 0.9s ease-out forwards; }
+  @keyframes score-rise { 0%{opacity:1;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(-80px) scale(1.3)} }
+</style>
+</head>
+<body>
+<div class="stars-bg"></div>
+<div class="flash-overlay" id="flashOverlay"></div>
+
+<!-- 레벨 변화 오버레이 -->
+<div class="levelchange-overlay" id="levelchangeOverlay" onclick="closeLevelChange()">
+  <div class="levelchange-box" id="levelchangeBox">
+    <div class="levelchange-icon"  id="levelchangeIcon">🎉</div>
+    <div class="levelchange-title" id="levelchangeTitle">LEVEL UP!</div>
+    <div class="levelchange-sub"   id="levelchangeSub"></div>
+    <div class="levelchange-hint">탭하여 계속하기</div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- 헤더 -->
+  <div class="header">
+    <div class="header-logo">⚡ 수학의 신</div>
+    <div class="header-sub">MATH GOD · 초등 수학 마스터</div>
+  </div>
+
+  <!-- HUD -->
+  <div class="hud">
+    <!-- 윗줄 -->
+    <div class="hud-top">
+      <div class="hud-level">
+        <div class="hud-level-label">LEVEL</div>
+        <div class="hud-level-num" id="hudLevel">1</div>
+        <div class="hud-level-stars" id="hudStars">⭐</div>
+      </div>
+      <div class="hud-info">
+        <div class="hud-name" id="hudGrade">학년을 선택하세요</div>
+        <div class="hud-xp-bar-wrap"><div class="hud-xp-bar" id="hudXpBar" style="width:0%"></div></div>
+        <div class="hud-xp-label" id="hudXpLabel">코인 0 / 5 (다음 레벨까지)</div>
+      </div>
+      <div class="hud-coin">
+        <div class="hud-coin-icon">🪙</div>
+        <div class="hud-coin-num" id="hudCoin">0</div>
+        <div class="hud-coin-label">코인</div>
+      </div>
+    </div>
+    <!-- 아랫줄: 레벨 칭호 + 홈 버튼 -->
+    <div class="hud-bottom">
+      <div class="hud-rank-badge">
+        <div class="hud-rank-icon" id="hudRankIcon">🌱</div>
+        <div>
+          <div class="hud-rank-name" id="hudRankName">초보 수학자</div>
+          <div class="hud-rank-desc" id="hudRankDesc">5코인마다 레벨업!</div>
+        </div>
+      </div>
+      <button class="home-btn" id="homeBtn" onclick="confirmHome()">🏠 홈</button>
+    </div>
+  </div>
+
+  <!-- 시작 화면 -->
+  <div class="screen active" id="screenStart">
+    <div class="save-info">
+      <div class="save-dot"></div>
+      <span id="saveInfoText">진행 데이터가 자동 저장됩니다</span>
+      <button class="save-reset-btn" onclick="resetSave()">초기화</button>
+    </div>
+    <div class="grade-select-title">📚 학년을 선택하세요</div>
+    <div class="grade-grid">
+      <div class="grade-btn" onclick="selectGrade(1)"><div class="grade-icon">🌱</div><div class="grade-num">1학년</div><div class="grade-sub">덧셈 · 뺄셈</div></div>
+      <div class="grade-btn" onclick="selectGrade(2)"><div class="grade-icon">🌿</div><div class="grade-num">2학년</div><div class="grade-sub">곱셈 · 길이</div></div>
+      <div class="grade-btn" onclick="selectGrade(3)"><div class="grade-icon">🌳</div><div class="grade-num">3학년</div><div class="grade-sub">나눗셈 · 분수</div></div>
+      <div class="grade-btn" onclick="selectGrade(4)"><div class="grade-icon">🔥</div><div class="grade-num">4학년</div><div class="grade-sub">소수 · 각도</div></div>
+      <div class="grade-btn" onclick="selectGrade(5)"><div class="grade-icon">⚡</div><div class="grade-num">5학년</div><div class="grade-sub">분수계산 · 비율</div></div>
+      <div class="grade-btn" onclick="selectGrade(6)"><div class="grade-icon">🏆</div><div class="grade-num">6학년</div><div class="grade-sub">비례 · 원기둥</div></div>
+    </div>
+    <button class="start-btn" id="startBtn" onclick="startQuiz()" disabled>⚡ 문제 풀기 시작! (10문제)</button>
+  </div>
+
+  <!-- 문제 화면 -->
+  <div class="screen" id="screenQuiz">
+    <div class="quiz-progress">
+      <div class="quiz-progress-dots" id="progressDots"></div>
+      <div class="quiz-score-tag" id="quizScoreTag">점수: 0</div>
+      <div class="quiz-progress-label" id="progressLabel"></div>
+    </div>
+    <div class="quiz-card" id="quizCard">
+      <div class="quiz-num-tag"    id="quizNumTag"></div>
+      <div class="quiz-type-badge" id="quizTypeBadge"></div>
+      <div class="quiz-question"   id="quizQuestion"></div>
+      <div id="quizBody"></div>
+      <div class="result-badge" id="resultBadge"></div>
+      <div class="explanation"  id="explanation">
+        <div class="explanation-title">💡 풀이 해설</div>
+        <div class="explanation-text" id="explanationText"></div>
+      </div>
+    </div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">다음 문제 →</button>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div class="screen" id="screenResult">
+    <div class="result-screen-card">
+      <div class="result-trophy" id="resultTrophy">🏆</div>
+      <div class="result-title"  id="resultTitle"></div>
+      <div style="color:var(--text-sub);font-size:0.85rem;margin-bottom:12px" id="resultSub"></div>
+      <div class="result-score-wrap">
+        <div class="result-stat"><div class="result-stat-num" id="statCorrect" style="color:var(--correct)">-</div><div class="result-stat-label">정답 (+1)</div></div>
+        <div class="result-stat"><div class="result-stat-num" id="statWrong"   style="color:var(--wrong)">-</div><div class="result-stat-label">오답 (-1)</div></div>
+        <div class="result-stat"><div class="result-stat-num" id="statScore"   style="color:var(--gold)">-</div><div class="result-stat-label">최종점수</div></div>
+        <div class="result-stat"><div class="result-stat-num" id="statRate"    style="color:var(--sky-light)">-</div><div class="result-stat-label">정답률</div></div>
+      </div>
+      <div class="result-coin-earned" id="resultCoinEarned">🪙 변동 없음</div>
+      <div class="result-level-change" id="resultLevelChange">
+        <div class="result-level-change-text" id="resultLevelChangeText"></div>
+      </div>
+      <div class="result-actions">
+        <button class="btn-retry" onclick="retryQuiz()">🔄 다시 풀기</button>
+        <button class="btn-new"   onclick="goHome()">🏠 홈으로</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// Web Audio
+// ══════════════════════════════════════════════
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq,type,dur,vol=0.28,delay=0){
+  try{
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.connect(g);g.connect(AC.destination);
+    o.type=type;o.frequency.value=freq;
+    const t=AC.currentTime+delay;
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.start(t);o.stop(t+dur);
+  }catch(e){}
+}
+function sfxCorrect(){[[523,0],[659,.1],[784,.2],[1047,.32]].forEach(([f,d])=>playTone(f,'sine',.18,.24,d));setTimeout(()=>playTone(1047,'sine',.35,.14),400);}
+function sfxWrong(){playTone(220,'sawtooth',.12,.18,0);playTone(180,'sawtooth',.12,.18,.13);playTone(150,'sawtooth',.18,.18,.25);}
+function sfxCoin(){[[880,0],[1108,.07],[1318,.14]].forEach(([f,d])=>playTone(f,'sine',.12,.2,d));}
+function sfxLevelUp(){[[392,0],[494,.1],[587,.2],[698,.3],[880,.45],[1047,.6],[1319,.8]].forEach(([f,d])=>playTone(f,'triangle',.22,.28,d));}
+function sfxLevelDown(){[[600,0],[480,.12],[360,.25],[240,.4]].forEach(([f,d])=>playTone(f,'sawtooth',.18,.22,d));}
+function sfxClick(){playTone(600,'sine',.06,.1,0);}
+document.addEventListener('touchstart',()=>{if(AC.state==='suspended')AC.resume();},{once:true});
+document.addEventListener('click',()=>{if(AC.state==='suspended')AC.resume();},{once:true});
+
+// ══════════════════════════════════════════════
+// 상수 / 레벨 정보
+// ══════════════════════════════════════════════
+const COINS_PER_LEVEL = 5;   // 레벨업에 필요한 코인 (누적 기준)
+const MAX_LEVEL = 5;
+const MIN_LEVEL = 1;
+
+// totalCoins 기준으로 레벨 계산 (양수 점수만 집계)
+// level = floor(totalCoins / COINS_PER_LEVEL) + 1, 최소1 최대5
+const LEVEL_INFO = [
+  { name:'초보 수학자', icon:'🌱', stars:'⭐',     desc:'기초부터 차근차근!',    color:'#8BC34A' },
+  { name:'수학 탐험가', icon:'🔭', stars:'⭐⭐',   desc:'세상을 탐험하는 중!',   color:'#29B6F6' },
+  { name:'수학 마법사', icon:'🔮', stars:'⭐⭐⭐', desc:'마법같은 실력!',         color:'#AB47BC' },
+  { name:'수학 천재',   icon:'🧠', stars:'🌟🌟🌟', desc:'천재의 경지에 도달!',   color:'#FFA726' },
+  { name:'수학의 신',   icon:'👑', stars:'👑',     desc:'아무도 못 막는 수학신!', color:'#FFD700' },
+];
+
+// ══════════════════════════════════════════════
+// localStorage
+// ══════════════════════════════════════════════
+const SAVE_KEY = 'mathGod_save_v2';
+function saveProgress(){
+  try{
+    localStorage.setItem(SAVE_KEY,JSON.stringify({
+      level:state.level, totalCoins:state.totalCoins,
+      savedAt:new Date().toLocaleString('ko-KR')
+    }));
+  }catch(e){}
+}
+function loadProgress(){
+  try{ const r=localStorage.getItem(SAVE_KEY); return r?JSON.parse(r):null; }catch(e){return null;}
+}
+function resetSave(){
+  if(!confirm('저장된 레벨과 코인을 모두 초기화할까요?')) return;
+  localStorage.removeItem(SAVE_KEY);
+  state.level=1; state.totalCoins=0;
+  updateHUD(); updateSaveInfo(); sfxClick();
+}
+function updateSaveInfo(){
+  const d=loadProgress(), el=document.getElementById('saveInfoText');
+  el.textContent = d
+    ? `💾 Lv.${d.level} · 🪙${d.totalCoins}코인 저장 (${d.savedAt})`
+    : '진행 데이터가 자동 저장됩니다';
+}
+
+// ══════════════════════════════════════════════
+// 상태
+// ══════════════════════════════════════════════
+let state = {
+  grade:null, level:1, totalCoins:0,
+  questions:[], currentIdx:0,
+  results:[],      // true/false
+  scoreSum:0,      // 이번 세션 점수합 (+1/-1)
+  answered:false,
+  levelChangedDir:null, // 'up' | 'down' | null
+};
+(function(){
+  const d=loadProgress();
+  if(d){ state.level=d.level; state.totalCoins=d.totalCoins; }
+})();
+
+// ══════════════════════════════════════════════
+// 레벨 계산 (totalCoins 기반)
+// ══════════════════════════════════════════════
+function calcLevel(coins){
+  const lv = Math.floor(coins / COINS_PER_LEVEL) + 1;
+  return Math.max(MIN_LEVEL, Math.min(MAX_LEVEL, lv));
+}
+function coinsInCurrentLevel(){
+  // 현재 레벨 시작점부터 쌓인 코인
+  const startCoins = (state.level - 1) * COINS_PER_LEVEL;
+  return Math.max(0, state.totalCoins - startCoins);
+}
+function coinsToNextLevel(){
+  return COINS_PER_LEVEL - coinsInCurrentLevel();
+}
+
+// ══════════════════════════════════════════════
+// 문제 뱅크 (학년별 — 객관식 7 + 주관식 3 = 10개)
+// ══════════════════════════════════════════════
+const questionBank = {
+  1:[
+    {type:'mc',q:'7 + 5 = ?',choices:['10','11','12','13'],answer:2,exp:'7+3=10, 10+2=12'},
+    {type:'mc',q:'15 - 8 = ?',choices:['6','7','8','9'],answer:1,exp:'15-5=10, 10-3=7'},
+    {type:'mc',q:'3 + 9 = ?',choices:['11','12','13','14'],answer:1,exp:'9+1=10, 10+2=12'},
+    {type:'mc',q:'20 - 13 = ?',choices:['5','6','7','8'],answer:2,exp:'20-10=10, 10-3=7'},
+    {type:'mc',q:'6 + 7 = ?',choices:['12','13','14','15'],answer:1,exp:'6+4=10, 10+3=13'},
+    {type:'mc',q:'18 - 9 = ?',choices:['7','8','9','10'],answer:2,exp:'9+9=18 → 18-9=9'},
+    {type:'mc',q:'다음 중 가장 큰 수는?',choices:['17','21','19','20'],answer:1,exp:'21>20>19>17'},
+    {type:'sb',q:'□ + 4 = 11  →  □ 는?',answer:'7',exp:'11-4=7'},
+    {type:'sb',q:'사과 13개에서 5개를 먹었습니다. 남은 사과는?',answer:'8',exp:'13-5=8개'},
+    {type:'sb',q:'연필 9자루 + 색연필 6자루 = 모두 몇 자루?',answer:'15',exp:'9+6=15자루'},
+  ],
+  2:[
+    {type:'mc',q:'5 × 7 = ?',choices:['30','35','40','45'],answer:1,exp:'5단: 5×7=35'},
+    {type:'mc',q:'9 × 6 = ?',choices:['48','54','56','63'],answer:1,exp:'10×6=60, -6=54'},
+    {type:'mc',q:'48 + 37 = ?',choices:['75','83','85','87'],answer:2,exp:'40+30=70, 8+7=15 → 85'},
+    {type:'mc',q:'72 - 45 = ?',choices:['23','27','29','31'],answer:1,exp:'72-40=32, 32-5=27'},
+    {type:'mc',q:'4 × 8 = ?',choices:['28','30','32','36'],answer:2,exp:'4단: 4×8=32'},
+    {type:'mc',q:'1m = 몇 cm?',choices:['10cm','100cm','1000cm','10000cm'],answer:1,exp:'1m=100cm'},
+    {type:'mc',q:'3 × 9 = ?',choices:['24','27','30','33'],answer:1,exp:'3단: 3×9=27'},
+    {type:'sb',q:'7 × □ = 56  →  □ 는?',answer:'8',exp:'7×8=56'},
+    {type:'sb',q:'사탕 6개짜리 봉지 4개 = 모두 몇 개?',answer:'24',exp:'6×4=24개'},
+    {type:'sb',q:'45cm 리본을 9cm씩 자르면 몇 도막?',answer:'5',exp:'45÷9=5도막'},
+  ],
+  3:[
+    {type:'mc',q:'63 ÷ 9 = ?',choices:['5','6','7','8'],answer:2,exp:'9×7=63'},
+    {type:'mc',q:'1/2 + 1/4 = ?',choices:['1/6','2/6','3/4','2/4'],answer:2,exp:'통분: 2/4+1/4=3/4'},
+    {type:'mc',q:'245 × 3 = ?',choices:['635','705','735','745'],answer:2,exp:'600+120+15=735'},
+    {type:'mc',q:'468 ÷ 4 = ?',choices:['107','117','127','137'],answer:1,exp:'100+17=117'},
+    {type:'mc',q:'3/5 과 크기가 같은 분수는?',choices:['5/8','6/10','4/7','7/10'],answer:1,exp:'×2 → 6/10'},
+    {type:'mc',q:'1km = ?m',choices:['100m','500m','1000m','10000m'],answer:2,exp:'1km=1000m'},
+    {type:'mc',q:'4/6 을 약분하면?',choices:['1/2','2/3','3/4','2/4'],answer:1,exp:'÷2 → 2/3'},
+    {type:'sb',q:'84 ÷ 7 = ?',answer:'12',exp:'7×12=84'},
+    {type:'sb',q:'삼각형 세 각의 합은 몇 도?',answer:'180',exp:'항상 180°'},
+    {type:'sb',q:'□ × 8 = 96  →  □ 는?',answer:'12',exp:'8×12=96'},
+  ],
+  4:[
+    {type:'mc',q:'0.3 + 0.45 = ?',choices:['0.48','0.65','0.75','0.78'],answer:2,exp:'0.30+0.45=0.75'},
+    {type:'mc',q:'직각삼각형에서 직각은 몇 도?',choices:['45°','60°','90°','180°'],answer:2,exp:'직각=90°'},
+    {type:'mc',q:'48000 ÷ 6 = ?',choices:['6000','7000','8000','9000'],answer:2,exp:'48÷6=8 → 8000'},
+    {type:'mc',q:'1.5 × 4 = ?',choices:['4.5','5','6','6.5'],answer:2,exp:'4+2=6'},
+    {type:'mc',q:'사각형 네 각의 합은?',choices:['180°','270°','360°','540°'],answer:2,exp:'180°×2=360°'},
+    {type:'mc',q:'0.7 - 0.25 = ?',choices:['0.35','0.45','0.55','0.65'],answer:1,exp:'0.70-0.25=0.45'},
+    {type:'mc',q:'4800 × 15 = ?',choices:['62000','72000','76000','82000'],answer:1,exp:'48000+24000=72000'},
+    {type:'sb',q:'예각은 몇 도보다 작은 각? (숫자만)',answer:'90',exp:'0°<예각<90°'},
+    {type:'sb',q:'3.6 ÷ 4 = ?',answer:'0.9',exp:'36÷4=9 → 0.9'},
+    {type:'sb',q:'평행사변형 네 각의 합은 몇 도?',answer:'360',exp:'사각형이므로 360°'},
+  ],
+  5:[
+    {type:'mc',q:'2/3 × 3/4 = ?',choices:['5/7','1/2','6/12','2/4'],answer:1,exp:'6/12=1/2'},
+    {type:'mc',q:'60% 를 분수로?',choices:['3/4','3/5','2/3','5/8'],answer:1,exp:'60/100=3/5'},
+    {type:'mc',q:'4/5 ÷ 2 = ?',choices:['8/5','2/5','4/10','2/10'],answer:1,exp:'4/10=2/5'},
+    {type:'mc',q:'원주율 π ≈ ?',choices:['2.14','3.14','3.41','4.14'],answer:1,exp:'π≈3.14'},
+    {type:'mc',q:'5:3 에서 5는 전체의 몇 %?',choices:['50%','55%','62.5%','65%'],answer:2,exp:'5/8=62.5%'},
+    {type:'mc',q:'1/4 + 1/3 = ?',choices:['2/7','7/12','4/12','5/12'],answer:1,exp:'3/12+4/12=7/12'},
+    {type:'mc',q:'2,4,7,9,11 중 소수가 아닌 것은?',choices:['2','4','7','11'],answer:1,exp:'4=2×2'},
+    {type:'sb',q:'3/4 - 1/6 = ? (예: 7/12)',answer:'7/12',exp:'9/12-2/12=7/12'},
+    {type:'sb',q:'반지름 5cm 원의 넓이? (π=3.14)',answer:'78.5',exp:'5×5×3.14=78.5'},
+    {type:'sb',q:'2:3 = □:12  →  □ 는?',answer:'8',exp:'3×□=24 → □=8'},
+  ],
+  6:[
+    {type:'mc',q:'3:5 = 12:□  →  □ 는?',choices:['15','18','20','25'],answer:2,exp:'3×□=60 → □=20'},
+    {type:'mc',q:'원기둥의 부피 공식은?',choices:['밑넓이×높이÷2','밑넓이×높이','둘레×높이','반지름×높이'],answer:1,exp:'πr²×h'},
+    {type:'mc',q:'(-3) + 7 = ?',choices:['-4','3','4','-3'],answer:2,exp:'-3+7=4'},
+    {type:'mc',q:'1시간 30분 = ?분',choices:['80분','85분','90분','95분'],answer:2,exp:'60+30=90분'},
+    {type:'mc',q:'직육면체 겉넓이 (가로3,세로4,높이5)?',choices:['74','94','104','114'],answer:1,exp:'2×(12+20+15)=94'},
+    {type:'mc',q:'500g의 30% 는?',choices:['100g','120g','150g','180g'],answer:2,exp:'500×0.3=150g'},
+    {type:'mc',q:'5/6 을 소수로? (소수 둘째자리 반올림)',choices:['0.73','0.83','0.84','0.93'],answer:1,exp:'0.833→0.83'},
+    {type:'sb',q:'밑변 8cm, 높이 5cm 삼각형의 넓이?',answer:'20',exp:'8×5÷2=20'},
+    {type:'sb',q:'한 변 4cm 정육면체의 부피?',answer:'64',exp:'4³=64'},
+    {type:'sb',q:'어떤 수의 40%가 28일 때, 어떤 수는?',answer:'70',exp:'28÷0.4=70'},
+  ],
+};
+
+// ══════════════════════════════════════════════
+// 학년 선택
+// ══════════════════════════════════════════════
+function selectGrade(g){
+  sfxClick();
+  state.grade=g;
+  document.querySelectorAll('.grade-btn').forEach((b,i)=>b.classList.toggle('selected',i===g-1));
+  document.getElementById('startBtn').disabled=false;
+  document.getElementById('hudGrade').textContent=`${g}학년 도전 중`;
+  updateHUD();
+}
+
+// ══════════════════════════════════════════════
+// 퀴즈 시작
+// ══════════════════════════════════════════════
+function startQuiz(){
+  sfxClick();
+  const bank=[...questionBank[state.grade]];
+  for(let i=bank.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bank[i],bank[j]]=[bank[j],bank[i]];}
+  // 객관식 7, 주관식 3 선택
+  const mc=bank.filter(q=>q.type==='mc'), sb=bank.filter(q=>q.type==='sb');
+  const chosen=[...mc.slice(0,7),...sb.slice(0,3)];
+  for(let i=chosen.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[chosen[i],chosen[j]]=[chosen[j],chosen[i]];}
+  state.questions=chosen; state.currentIdx=0; state.results=[]; state.scoreSum=0;
+  state.levelChangedDir=null;
+
+  document.getElementById('homeBtn').className='home-btn show';
+  buildProgressDots();
+  showScreen('screenQuiz');
+  renderQuestion();
+}
+
+function buildProgressDots(){
+  const wrap=document.getElementById('progressDots'); wrap.innerHTML='';
+  state.questions.forEach((_,i)=>{
+    const d=document.createElement('div'); d.className='q-dot'; d.id=`dot-${i}`; d.textContent=i+1; wrap.appendChild(d);
+  });
+}
+
+// ══════════════════════════════════════════════
+// 문제 렌더링
+// ══════════════════════════════════════════════
+function renderQuestion(){
+  const q=state.questions[state.currentIdx], idx=state.currentIdx;
+  state.answered=false;
+  document.querySelectorAll('.q-dot').forEach((d,i)=>{
+    d.className='q-dot'+(i===idx?' current':i<idx?(state.results[i]?' correct':' wrong'):'');
+  });
+  document.getElementById('progressLabel').textContent=`${idx+1} / ${state.questions.length}`;
+  document.getElementById('quizScoreTag').textContent=`점수: ${state.scoreSum}`;
+  document.getElementById('quizNumTag').textContent=`#${idx+1}`;
+  document.getElementById('quizTypeBadge').textContent=q.type==='mc'?'📝 객관식':'✏️ 주관식';
+  document.getElementById('quizQuestion').textContent=q.q;
+  document.getElementById('resultBadge').className='result-badge';
+  document.getElementById('resultBadge').innerHTML='';
+  document.getElementById('explanation').className='explanation';
+  document.getElementById('nextBtn').className='next-btn';
+
+  const body=document.getElementById('quizBody');
+  if(q.type==='mc'){
+    body.innerHTML='<div class="choices" id="choiceList"></div>';
+    const cl=document.getElementById('choiceList');
+    ['①','②','③','④'].forEach((lbl,i)=>{
+      const btn=document.createElement('button'); btn.className='choice-btn';
+      btn.innerHTML=`<span class="choice-label">${lbl}</span>${q.choices[i]}`;
+      btn.onclick=()=>checkMC(i); cl.appendChild(btn);
+    });
+  } else {
+    body.innerHTML=`<div class="subjective-wrap"><input type="text" class="subjective-input" id="sbInput" placeholder="답을 입력하세요" onkeydown="if(event.key==='Enter')checkSB()"><button class="subjective-submit" id="sbSubmit" onclick="checkSB()">확인</button></div>`;
+    setTimeout(()=>{ const el=document.getElementById('sbInput'); if(el) el.focus(); },100);
+  }
+}
+
+// ══════════════════════════════════════════════
+// 정답 체크
+// ══════════════════════════════════════════════
+function checkMC(chosen){
+  if(state.answered) return; state.answered=true;
+  const q=state.questions[state.currentIdx];
+  const correct=chosen===q.answer; state.results.push(correct);
+  document.querySelectorAll('.choice-btn').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.answer) b.classList.add('correct');
+    else if(i===chosen&&!correct) b.classList.add('wrong');
+  });
+  showFeedback(correct,q.exp);
+}
+
+function checkSB(){
+  if(state.answered) return;
+  const input=document.getElementById('sbInput'), val=input.value.trim(); if(!val) return;
+  state.answered=true;
+  const q=state.questions[state.currentIdx];
+  const correct=val.replace(/\s/g,'')===String(q.answer).replace(/\s/g,'');
+  state.results.push(correct);
+  input.disabled=true; document.getElementById('sbSubmit').disabled=true;
+  input.classList.add(correct?'correct':'wrong');
+  if(!correct) input.value=val+`  →  정답: ${q.answer}`;
+  showFeedback(correct,q.exp);
+}
+
+// ══════════════════════════════════════════════
+// 피드백 (+1 / -1 점수 처리 포함)
+// ══════════════════════════════════════════════
+function showFeedback(correct, expText){
+  // 점수 처리
+  const prevLevel = state.level;
+  if(correct){
+    state.scoreSum++;
+    state.totalCoins++;
+    sfxCorrect(); setTimeout(sfxCoin, 350);
+    spawnParticles('correct');
+  } else {
+    state.scoreSum--;
+    state.totalCoins = Math.max(0, state.totalCoins - 1); // 최소 0
+    sfxWrong();
+    spawnParticles('wrong');
+  }
+
+  // 레벨 재계산
+  const newLevel = calcLevel(state.totalCoins);
+  if(newLevel !== state.level){
+    const dir = newLevel > state.level ? 'up' : 'down';
+    state.level = newLevel;
+    state.levelChangedDir = dir;
+    saveProgress();
+    updateHUD();
+    setTimeout(()=>showLevelChangePopup(dir), 600);
+  } else {
+    updateHUD();
+    saveProgress();
+  }
+
+  // 화면 플래시
+  flashScreen(correct);
+  // 점수 팝업
+  showScorePopup(correct);
+
+  // 결과 배지
+  const badge=document.getElementById('resultBadge');
+  badge.className='result-badge show '+(correct?'correct':'wrong');
+  badge.innerHTML=correct
+    ? '🎉 정답! <span style="color:var(--gold)">+1코인</span>'
+    : `❌ 오답! <span style="color:var(--wrong)">-1코인</span> (현재 🪙${state.totalCoins})`;
+
+  document.getElementById('explanationText').textContent=expText;
+  document.getElementById('explanation').className='explanation show';
+  document.getElementById('quizScoreTag').textContent=`점수: ${state.scoreSum}`;
+
+  const isLast=state.currentIdx===state.questions.length-1;
+  const nb=document.getElementById('nextBtn'); nb.className='next-btn show';
+  nb.textContent=isLast?'결과 보기 🏆':'다음 문제 →';
+  document.getElementById(`dot-${state.currentIdx}`).className='q-dot '+(correct?'correct':'wrong');
+}
+
+function showScorePopup(correct){
+  const el=document.createElement('div'); el.className='score-popup';
+  el.textContent=correct?'+1 🪙':'-1 💸';
+  el.style.color=correct?'var(--correct)':'var(--wrong)';
+  el.style.left=(35+Math.random()*30)+'vw'; el.style.top='45vh';
+  document.body.appendChild(el); setTimeout(()=>el.remove(),950);
+}
+
+function showLevelChangePopup(dir){
+  const li = LEVEL_INFO[state.level-1];
+  const box=document.getElementById('levelchangeBox');
+  box.className='levelchange-box '+dir;
+  document.getElementById('levelchangeIcon').textContent = dir==='up' ? li.icon : '⬇️';
+  document.getElementById('levelchangeTitle').textContent = dir==='up' ? `LEVEL ${state.level} 달성!` : `LEVEL ${state.level} 강등...`;
+  document.getElementById('levelchangeSub').textContent  = li.name;
+  document.getElementById('levelchangeSub').style.color  = dir==='up' ? 'var(--sky-light)' : 'var(--wrong)';
+  document.getElementById('levelchangeOverlay').className='levelchange-overlay show';
+  if(dir==='up') sfxLevelUp(); else sfxLevelDown();
+  spawnParticles(dir==='up'?'levelup':'leveldown');
+}
+function closeLevelChange(){ document.getElementById('levelchangeOverlay').className='levelchange-overlay'; }
+
+// ══════════════════════════════════════════════
+// 파티클
+// ══════════════════════════════════════════════
+function spawnParticles(type){
+  const cfg = {
+    correct:  {emojis:['🪙','⭐','✨','💫'], count:8},
+    wrong:    {emojis:['💸','😢','❌','💔'],  count:5},
+    levelup:  {emojis:['🎉','🌟','✨','🪙','⚡'], count:14},
+    leveldown:{emojis:['⬇️','😰','💸','😓'],  count:6},
+  }[type]||{emojis:['✨'],count:4};
+  for(let i=0;i<cfg.count;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div'); el.className='particle';
+      el.textContent=cfg.emojis[Math.floor(Math.random()*cfg.emojis.length)];
+      el.style.left=(15+Math.random()*70)+'vw'; el.style.top=(30+Math.random()*30)+'vh';
+      el.style.setProperty('--tx',(Math.random()*140-70)+'px');
+      el.style.setProperty('--ty',(-Math.random()*150-50)+'px');
+      document.body.appendChild(el); setTimeout(()=>el.remove(),950);
+    },i*65);
+  }
+}
+
+function flashScreen(correct){
+  const el=document.getElementById('flashOverlay');
+  el.className='flash-overlay '+(correct?'correct-flash':'wrong-flash');
+  el.style.opacity='1';
+  setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>{ el.className='flash-overlay'; },200); },280);
+}
+
+// ══════════════════════════════════════════════
+// 다음 문제 / 결과
+// ══════════════════════════════════════════════
+function nextQuestion(){
+  sfxClick(); state.currentIdx++;
+  if(state.currentIdx>=state.questions.length) showResult(); else renderQuestion();
+}
+
+function showResult(){
+  const correct=state.results.filter(Boolean).length;
+  const total=state.results.length;
+  const wrong=total-correct;
+  const score=state.scoreSum;
+  const rate=Math.round(correct/total*100);
+
+  const trophies=['😢','😢','🤔','😊','⭐','🏆'];
+  const titles=['처음이라 어렵죠!','조금 더 연습해요!','절반 이상 맞혔어요!','잘 했어요!','훌륭해요!','완벽! 수학의 신!'];
+  const ti=correct<=1?0:correct<=2?1:correct<=4?2:correct<=6?3:correct<=8?4:5;
+  document.getElementById('resultTrophy').textContent=trophies[ti]||'🏆';
+  document.getElementById('resultTitle').textContent=titles[ti];
+  document.getElementById('resultSub').textContent=`${state.grade}학년 10문제 도전 완료!`;
+  document.getElementById('statCorrect').textContent=correct;
+  document.getElementById('statWrong').textContent=wrong;
+  document.getElementById('statScore').textContent=(score>0?'+':'')+score;
+  document.getElementById('statRate').textContent=rate+'%';
+
+  // 코인 변동
+  const coinNet=correct-wrong;
+  document.getElementById('resultCoinEarned').textContent=
+    coinNet>0 ? `🪙 +${coinNet} 코인 순증` : coinNet<0 ? `💸 ${coinNet} 코인 감소` : '🪙 코인 변동 없음';
+
+  // 레벨 변화
+  const rlc=document.getElementById('resultLevelChange');
+  const rlt=document.getElementById('resultLevelChangeText');
+  if(state.levelChangedDir==='up'){
+    rlc.className='result-level-change show up';
+    rlt.textContent=`${LEVEL_INFO[state.level-1].icon} 레벨 ${state.level} 달성! "${LEVEL_INFO[state.level-1].name}"`;
+    rlt.style.color='var(--sky-light)';
+  } else if(state.levelChangedDir==='down'){
+    rlc.className='result-level-change show down';
+    rlt.textContent=`⬇️ 레벨 ${state.level} 강등... "${LEVEL_INFO[state.level-1].name}"`;
+    rlt.style.color='var(--wrong)';
+  } else {
+    rlc.className='result-level-change';
+  }
+
+  document.getElementById('homeBtn').className='home-btn';
+  showScreen('screenResult');
+}
+
+// ══════════════════════════════════════════════
+// HUD 업데이트
+// ══════════════════════════════════════════════
+function updateHUD(){
+  const li=LEVEL_INFO[state.level-1];
+  document.getElementById('hudLevel').textContent=state.level;
+  document.getElementById('hudStars').textContent=li.stars;
+  document.getElementById('hudCoin').textContent=state.totalCoins;
+
+  // 경험치 바 (현재 레벨 내 코인 진행도)
+  const cur=coinsInCurrentLevel();
+  const pct=(cur/COINS_PER_LEVEL)*100;
+  document.getElementById('hudXpBar').style.width=pct+'%';
+  document.getElementById('hudXpLabel').textContent= state.level<MAX_LEVEL
+    ? `🪙 ${cur}/${COINS_PER_LEVEL} · 레벨업까지 ${coinsToNextLevel()}개`
+    : `${li.name} 👑 MAX`;
+
+  // 레벨 칭호 (아랫줄)
+  document.getElementById('hudRankIcon').textContent=li.icon;
+  document.getElementById('hudRankName').textContent=li.name;
+  document.getElementById('hudRankName').style.color=li.color;
+  document.getElementById('hudRankDesc').textContent=
+    state.level<MAX_LEVEL ? `레벨업까지 ${coinsToNextLevel()}코인` : '최고 레벨 달성! 👑';
+}
+
+// ══════════════════════════════════════════════
+// 홈 이동
+// ══════════════════════════════════════════════
+function confirmHome(){
+  sfxClick();
+  if(!confirm('홈으로 돌아가면 현재 문제 진행이 취소됩니다.\n(레벨·코인은 저장됩니다)\n\n홈으로 이동할까요?')) return;
+  goHome();
+}
+function goHome(){
+  document.getElementById('homeBtn').className='home-btn';
+  document.querySelectorAll('.grade-btn').forEach(b=>b.classList.remove('selected'));
+  state.grade=null;
+  document.getElementById('startBtn').disabled=true;
+  document.getElementById('hudGrade').textContent='학년을 선택하세요';
+  updateSaveInfo(); showScreen('screenStart');
+}
+function retryQuiz(){ sfxClick(); startQuiz(); }
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+
+// ── 초기화 ──
+updateHUD();
+updateSaveInfo();
+</script>
+</body>
+</html>
